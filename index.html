@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Thi Học Kì I — Địa Lí &amp; Lịch Sử 10</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --ok: #059669;
+      --ok-bg: #ecfdf5;
+      --err: #dc2626;
+      --err-bg: #fef2f2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 880px; margin: 0 auto; padding: 16px; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255,255,255,0.94); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+    }
+    .topbar-inner {
+      max-width: 880px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 700; font-size: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; margin-bottom: 16px;
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab-btn {
+      flex: 1; min-height: 46px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); border-radius: 10px;
+      font-weight: 600; font-size: 15px; cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent); border-color: var(--accent); color: #fff;
+    }
+    .row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 0; border-bottom: 1px solid var(--border); gap: 12px;
+    }
+    .row:last-child { border-bottom: none; }
+    .toggle {
+      width: 48px; height: 28px; border-radius: 999px; border: none;
+      background: #cbd5e1; position: relative; cursor: pointer; transition: 0.2s;
+      flex-shrink: 0;
+    }
+    .toggle.on { background: var(--accent); }
+    .toggle::after {
+      content: ""; position: absolute; top: 3px; left: 3px;
+      width: 22px; height: 22px; border-radius: 50%; background: #fff;
+      transition: transform 0.2s;
+    }
+    .toggle.on::after { transform: translateX(20px); }
+    .time-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip-btn {
+      min-height: 44px; padding: 8px 16px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface);
+      font-weight: 600; cursor: pointer;
+    }
+    .chip-btn.active {
+      background: var(--accent-soft); border-color: var(--accent); color: var(--accent);
+    }
+    .primary-btn {
+      width: 100%; min-height: 48px; border: none; border-radius: 12px;
+      background: var(--accent); color: #fff; font-weight: 700; font-size: 15px;
+      cursor: pointer; padding: 12px 20px;
+    }
+    .secondary-btn {
+      min-height: 44px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--surface); color: var(--text); font-weight: 600;
+      font-size: 14px; cursor: pointer; padding: 10px 16px;
+    }
+    .progress-wrap { margin-top: 8px; width: 100%; }
+    .progress-track {
+      width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; background: var(--accent); width: 0%; transition: width 0.2s;
+    }
+    .opt-btn {
+      width: 100%; min-height: 46px; text-align: left; padding: 10px 14px;
+      margin-top: 8px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--surface); font-size: 15px; cursor: pointer;
+      display: flex; gap: 10px; align-items: flex-start;
+    }
+    .opt-btn.selected { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok); color: #065f46; font-weight: 600; }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err); color: #991b1b; }
+    .tf-row {
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 10px;
+    }
+    .tf-actions { display: flex; gap: 8px; margin-top: 8px; }
+    .tf-btn {
+      flex: 1; min-height: 42px; border: 1px solid var(--border); border-radius: 8px;
+      background: var(--surface); font-weight: 600; cursor: pointer;
+    }
+    .tf-btn.selected { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .passage {
+      background: #f1f5f9; border-radius: 10px; padding: 12px; font-size: 14px;
+      color: #334155; margin: 8px 0 12px;
+    }
+    .hidden { display: none; }
+    .timer { font-family: monospace; font-size: 16px; font-weight: 700; }
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
+    .stat-box { border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: #f8fafc; }
+    .stat-val { font-size: 22px; font-weight: 700; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .btn-row > button { flex: 1; min-width: 140px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">Ôn Thi Học Kì I · Lớp 10</div>
+      <div id="quiz-hud" class="hidden" style="display:flex;align-items:center;gap:12px;">
+        <span id="hud-progress-text" style="font-size:13px;font-weight:600;color:#475569;">0/0</span>
+        <span id="hud-timer" class="timer">45:00</span>
+        <button type="button" class="secondary-btn" onclick="submitQuiz()">Nộp bài</button>
+      </div>
+    </div>
+    <div id="hud-progress-bar" class="progress-wrap hidden">
+      <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <section id="setup-view" class="card">
+      <h1 style="margin:0 0 12px;font-size:20px;">Chọn môn ôn thi</h1>
+      <div class="tabs">
+        <button type="button" id="tab-dia-li" class="tab-btn active" onclick="selectSubject('dia-li')">Địa Lí (75 TN + 6 Đ/S)</button>
+        <button type="button" id="tab-lich-su" class="tab-btn" onclick="selectSubject('lich-su')">Lịch Sử (100 TN + 4 Đ/S)</button>
+      </div>
+      <div class="row">
+        <div>
+          <div style="font-weight:600;">Đảo thứ tự câu hỏi</div>
+          <div style="font-size:13px;color:var(--muted);">Xáo trộn ngẫu nhiên thứ tự câu trong từng phần</div>
+        </div>
+        <button type="button" id="toggle-shuffle-q" class="toggle" aria-pressed="false" onclick="toggleSetting('shuffleQ')"></button>
+      </div>
+      <div class="row">
+        <div>
+          <div style="font-weight:600;">Đảo đáp án trong câu hỏi</div>
+          <div style="font-size:13px;color:var(--muted);">Xáo trộn vị trí A, B, C, D ở Phần I</div>
+        </div>
+        <button type="button" id="toggle-shuffle-o" class="toggle" aria-pressed="false" onclick="toggleSetting('shuffleO')"></button>
+      </div>
+      <div class="row" style="flex-direction:column;align-items:flex-start;">
+        <div style="font-weight:600;">Mốc thời gian làm bài</div>
+        <div class="time-group">
+          <button type="button" class="chip-btn" id="time-15" onclick="setDuration(15)">15 phút</button>
+          <button type="button" class="chip-btn" id="time-30" onclick="setDuration(30)">30 phút</button>
+          <button type="button" class="chip-btn active" id="time-45" onclick="setDuration(45)">45 phút</button>
+        </div>
+      </div>
+      <div style="margin-top:16px;">
+        <button type="button" class="primary-btn" onclick="startQuiz()">Bắt đầu làm bài</button>
+      </div>
+    </section>
+
+    <section id="result-view" class="card hidden">
+      <h2 id="result-title" style="margin:0 0 6px;">Kết quả bài làm</h2>
+      <div class="stat-grid">
+        <div class="stat-box"><div style="font-size:12px;color:var(--muted);">Điểm (thang 10)</div><div id="res-score" class="stat-val">0</div></div>
+        <div class="stat-box"><div style="font-size:12px;color:var(--muted);">Phần I đúng</div><div id="res-p1" class="stat-val">0/0</div></div>
+        <div class="stat-box"><div style="font-size:12px;color:var(--muted);">Phần II ý đúng</div><div id="res-p2" class="stat-val">0/0</div></div>
+        <div class="stat-box"><div style="font-size:12px;color:var(--muted);">Thời gian</div><div id="res-time" class="stat-val">00:00</div></div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="primary-btn" onclick="enterReviewMode()">Xem lại bài</button>
+        <button type="button" class="secondary-btn" onclick="retryQuiz()">Làm lại bài</button>
+        <button type="button" class="secondary-btn" onclick="backToSetup()">Cài đặt</button>
+      </div>
+    </section>
+
+    <section id="quiz-view" class="hidden"></section>
+  </div>
+
+  <script>
+    const DATA = {"dia-li":{"id":"dia-li","title":"Địa Lí","subtitle":"Nội dung ôn thi Học kì I · Địa Lí 10","examTitle":"HS --- NỘI DUNG ÔN THI HỌC KÌ I – ĐỊA LÍ 10","part1Title":"PHẦN I. TRẮC NGHIỆM CHỌN MỘT ĐÁP ÁN","part2Title":"PHẦN II. TRẮC NGHIỆM ĐÚNG/SAI","mcqs":[{"id":1,"question":"Phương pháp kí hiệu dùng để thể hiện các đối tượng","options":{"A":"tập trung thành vùng rộng lớn.","B":"di chuyển theo các hướng khác nhau.","C":"phân bố phân tán, lẻ tẻ, rời rạc.","D":"phân bố theo những điểm cụ thể."},"correct":"D"},{"id":2,"question":"Đối tượng nào sau đây được biểu hiện bằng phương pháp kí hiệu?","options":{"A":"Dòng biển.","B":"Hải cảng.","C":"Hướng gió.","D":"Luồng di dân."},"correct":"B"},{"id":3,"question":"Phương pháp kí hiệu đường chuyển động dùng để thể hiện các đối tượng","options":{"A":"phân bố phân tán, lẻ tẻ, rời rạc.","B":"tập trung thành vùng rộng lớn.","C":"phân bố theo những điểm cụ thể.","D":"di chuyển theo các hướng khác nhau."},"correct":"D"},{"id":4,"question":"Hướng di chuyển của các cơn bão thường được biểu hiện bằng phương pháp","options":{"A":"chấm điểm.","B":"kí hiệu.","C":"kí hiệu đường chuyển động.","D":"bản đồ - biểu đồ."},"correct":"C"},{"id":5,"question":"Phương pháp chấm điểm dùng để thể hiện các hiện tượng","options":{"A":"phân bố theo những điểm cụ thể.","B":"di chuyển theo các hướng khác nhau.","C":"phân bố phân tán, lẻ tẻ, rời rạc.","D":"tập trung thành vùng rộng lớn."},"correct":"C"},{"id":6,"question":"Sự phân bố dân cư nông thôn thường được biểu hiện bằng phương pháp","options":{"A":"bản đồ - biểu đồ.","B":"kí hiệu.","C":"đường chuyển động.","D":"chấm điểm."},"correct":"D"},{"id":7,"question":"Phương pháp bản đồ - biểu đồ thể hiện giá trị tổng cộng của một hiện tượng địa lí","options":{"A":"trong một khoảng thời gian nhất định.","B":"trên một đơn vị lãnh thổ.","C":"được phân bố ở các vùng khác nhau.","D":"được sắp xếp thứ tự theo thời gian."},"correct":"B"},{"id":8,"question":"Phương pháp bản đồ - biểu đồ thể hiện giá trị tổng cộng của một hiện tượng địa lí bằng cách","options":{"A":"dùng các điểm chấm có giá trị như nhau.","B":"vẽ các mũi tên chỉ hướng di chuyển.","C":"đặt các biểu đồ vào từng đơn vị lãnh thổ.","D":"đặt các kí hiệu hình học vào từng điểm."},"correct":"C"},{"id":9,"question":"Trong học tập, bản đồ là một phương tiện để học sinh","options":{"A":"ghi chép toàn bộ nội dung bài học.","B":"thay thế hoàn toàn thí nghiệm thực hành.","C":"học thay sách giáo khoa.","D":"khai thác kiến thức, rèn luyện các kĩ năng địa lí."},"correct":"D"},{"id":10,"question":"Trong đời sống hằng ngày, bản đồ được sử dụng chủ yếu cho việc","options":{"A":"xây dựng trung tâm công nghiệp.","B":"mở các tuyến đường giao thông.","C":"xác định vị trí và tìm đường đi.","D":"xây dựng khu công nghiệp."},"correct":"C"},{"id":11,"question":"GPS được hình thành đầu tiên bởi quốc gia nào sau đây?","options":{"A":"Liên bang Nga.","B":"Hoa Kì.","C":"Trung Quốc.","D":"Ấn Độ."},"correct":"B"},{"id":12,"question":"Trong quá trình sử dụng bản đồ để học tập địa lí, việc lựa chọn bản đồ cần căn cứ chủ yếu vào","options":{"A":"tỉ lệ của bản đồ.","B":"bảng chú giải của bản đồ.","C":"phương hướng trên bản đồ.","D":"nội dung cần tìm hiểu."},"correct":"D"},{"id":13,"question":"Hệ thống định vị toàn cầu (GPS) là hệ thống xác định vị trí của đối tượng dựa trên","options":{"A":"kinh tuyến gốc trên mặt đất.","B":"bản đồ in trên giấy.","C":"la bàn từ truyền thống.","D":"hệ thống vệ tinh nhân tạo."},"correct":"D"},{"id":14,"question":"Phát biểu nào sau đây đúng về bản đồ số?","options":{"A":"Đã thay thế hoàn toàn bản đồ truyền thống.","B":"Có nhiều ứng dụng trong đời sống và học tập.","C":"Chỉ hiển thị được thông tin dạng chữ, không có hình ảnh.","D":"Kém linh hoạt do thông tin đã được cố định."},"correct":"B"},{"id":15,"question":"GPS và bản đồ số hỗ trợ quản lí, điều hành sự di chuyển của các đối tượng khi các đối tượng đó","options":{"A":"được sử dụng bản đồ giáo khoa treo tường.","B":"được trang bị thiết bị vô tuyến điện, có khả năng hiển thị hình ảnh.","C":"được cung cấp bản đồ in trên giấy và la bàn.","D":"được trang bị hoặc tích hợp thiết bị có chức năng định vị GPS."},"correct":"D"},{"id":16,"question":"Một trong những ứng dụng phổ biến của GPS và bản đồ số trong đời sống hằng ngày là","options":{"A":"dự báo chính xác động đất, núi lửa, sóng thần.","B":"xác định vị trí, lựa chọn tuyến đường di chuyển phù hợp.","C":"dự báo chính xác thời tiết dài hạn.","D":"đo trực tiếp độ sâu của nhân Trái Đất."},"correct":"B"},{"id":17,"question":"Vỏ lục địa của Trái Đất có mấy tầng đá chính?","options":{"A":"4.","B":"2.","C":"3.","D":"5."},"correct":"C"},{"id":18,"question":"Các tầng đá theo thứ tự từ trên xuống dưới của lớp vỏ lục địa là","options":{"A":"trầm tích, badan, granit.","B":"badan, trầm tích, granit.","C":"trầm tích, granit, badan.","D":"granit, badan, trầm tích."},"correct":"C"},{"id":19,"question":"Bộ phận vỏ đại dương thường không có tầng đá nào?","options":{"A":"Tầng badan.","B":"Tầng granit.","C":"Tầng trầm tích.","D":"Tầng macma."},"correct":"B"},{"id":20,"question":"Vỏ Trái Đất ở đại dương có độ dày khoảng","options":{"A":"15 - 30 km.","B":"20 - 70 km.","C":"5 - 10 km.","D":"100 - 150 km."},"correct":"C"},{"id":21,"question":"Vỏ Trái Đất được phân ra thành hai kiểu chính là","options":{"A":"lớp vỏ lục địa và lớp man-ti.","B":"lớp man-ti và lớp vỏ đại dương.","C":"lớp vỏ lục địa và lớp vỏ đại dương.","D":"thạch quyển và lớp man-ti."},"correct":"C"},{"id":22,"question":"Trái Đất quay quanh Mặt Trời theo quỹ đạo hình","options":{"A":"vuông.","B":"tròn.","C":"thoi.","D":"elip gần tròn."},"correct":"D"},{"id":23,"question":"Các hành tinh trong Hệ Mặt Trời chuyển động quanh Mặt Trời theo hướng từ","options":{"A":"nam đến bắc.","B":"đông sang tây.","C":"bắc đến nam.","D":"tây sang đông."},"correct":"D"},{"id":24,"question":"Theo quy ước quốc tế, khi đi từ tây sang đông qua đường chuyển ngày quốc tế (kinh tuyến 180°), người ta phải","options":{"A":"tăng thêm hai ngày lịch.","B":"tăng thêm một ngày lịch.","C":"lùi lại một ngày lịch.","D":"lùi lại hai ngày lịch."},"correct":"C"},{"id":25,"question":"Theo quy ước quốc tế, khi đi từ đông sang tây qua đường chuyển ngày quốc tế (kinh tuyến 180°), người ta phải","options":{"A":"lùi lại một ngày lịch.","B":"tăng thêm một giờ.","C":"tăng thêm một ngày lịch.","D":"lùi lại một giờ."},"correct":"C"},{"id":26,"question":"Giờ quốc tế được lấy theo giờ của","options":{"A":"múi giờ số 7.","B":"múi giờ số 1.","C":"múi giờ số 23.","D":"múi giờ số 0."},"correct":"D"},{"id":27,"question":"Đường chuyển ngày quốc tế được lấy theo kinh tuyến nào?","options":{"A":"0°.","B":"180°.","C":"90°T.","D":"90°Đ."},"correct":"B"},{"id":28,"question":"Các địa điểm thuộc các kinh tuyến khác nhau sẽ có giờ khác nhau gọi là","options":{"A":"giờ GMT.","B":"giờ múi.","C":"giờ quốc tế.","D":"giờ địa phương."},"correct":"D"},{"id":29,"question":"Theo giờ địa phương, các địa phương có cùng một giờ khi nằm trên cùng một","options":{"A":"khu vực.","B":"múi giờ.","C":"vĩ tuyến.","D":"kinh tuyến."},"correct":"D"},{"id":30,"question":"Vào ngày 21/3 và 23/9 Mặt Trời lên thiên đỉnh tại","options":{"A":"vòng cực.","B":"chí tuyến.","C":"xích đạo.","D":"hai cực."},"correct":"C"},{"id":31,"question":"Ngày nào sau đây ở bán cầu Bắc có thời gian ban ngày dài nhất, thời gian ban đêm ngắn nhất trong năm?","options":{"A":"23/9.","B":"21/3.","C":"22/6.","D":"22/12."},"correct":"C"},{"id":32,"question":"Ngày nào sau đây ở bán cầu Nam có thời gian ban ngày dài nhất, thời gian ban đêm ngắn nhất trong năm?","options":{"A":"21/3.","B":"22/6.","C":"23/9.","D":"22/12."},"correct":"D"},{"id":33,"question":"Vào mùa hạ, phần lớn các địa điểm trên bán cầu Bắc có","options":{"A":"toàn ngày hoặc đêm.","B":"đêm dài hơn ngày.","C":"ngày đêm bằng nhau.","D":"ngày dài hơn đêm."},"correct":"D"},{"id":34,"question":"Vào mùa đông, phần lớn các địa điểm trên bán cầu Bắc có","options":{"A":"ngày dài hơn đêm.","B":"đêm dài hơn ngày.","C":"ngày đêm bằng nhau.","D":"toàn ngày hoặc đêm."},"correct":"B"},{"id":35,"question":"Chuyển động tự quay quanh trục của Trái Đất mang lại những hệ quả nào sau đây?","options":{"A":"Giờ trên Trái Đất và ngày đêm dài ngắn khác nhau.","B":"Các mùa trong năm, giờ trên Trái Đất.","C":"Luân phiên ngày đêm, giờ trên Trái Đất.","D":"Ngày đêm dài ngắn khác nhau, các mùa trong năm."},"correct":"C"},{"id":36,"question":"Bề mặt Trái Đất được chia ra làm bao nhiêu múi giờ?","options":{"A":"12 múi giờ, mỗi múi rộng 15° kinh tuyến.","B":"24 múi giờ, mỗi múi rộng 15° kinh tuyến.","C":"12 múi giờ, mỗi múi rộng 30° kinh tuyến.","D":"24 múi giờ, mỗi múi rộng 30° kinh tuyến."},"correct":"B"},{"id":37,"question":"Tại hai cực, hiện tượng ngày và đêm diễn ra như thế nào?","options":{"A":"Ngày dài, đêm ngắn.","B":"Sáu tháng ngày, sáu tháng đêm.","C":"Ngày, đêm bằng nhau.","D":"Không có ngày địa cực, đêm địa cực."},"correct":"B"},{"id":38,"question":"Thạch quyển gồm","options":{"A":"hai kiểu chính là vỏ đại dương và vỏ lục địa không đều.","B":"đá và khoáng vật, lớp vỏ cứng ngoài cùng của Trái Đất.","C":"vỏ Trái Đất và phần cứng mỏng phía trên của man-ti.","D":"các tầng đá khác nhau như badan, granit và trầm tích."},"correct":"C"},{"id":39,"question":"Độ dày trung bình của thạch quyển vào khoảng","options":{"A":"70 km.","B":"5 km.","C":"35 km.","D":"100 km."},"correct":"D"},{"id":40,"question":"Theo thuyết Kiến tạo mảng, thạch quyển","options":{"A":"gồm 7 mảng kiến tạo có kích thước bằng nhau.","B":"gồm 7 mảng kiến tạo lớn và một số mảng kiến tạo nhỏ.","C":"gồm 7 mảng kiến tạo luôn đứng yên.","D":"chỉ có ở lục địa và một số mảng kiến tạo nhỏ."},"correct":"B"},{"id":41,"question":"Các mảng kiến tạo dịch chuyển trên lớp vật chất quánh dẻo thuộc","options":{"A":"trên nhân của Trái Đất.","B":"phần dưới của lớp man-ti.","C":"phần trên của lớp man-ti.","D":"mặt các đại dương."},"correct":"C"},{"id":42,"question":"Theo thuyết Kiến tạo mảng, các mảng kiến tạo luôn dịch chuyển trên lớp vật chất quánh dẻo với tốc độ","options":{"A":"bằng tốc độ gió.","B":"rất nhanh.","C":"rất chậm.","D":"không thay đổi hướng."},"correct":"C"},{"id":43,"question":"Mảng kiến tạo nào sau đây chủ yếu là vỏ đại dương?","options":{"A":"Mảng Nam Mĩ.","B":"Mảng Ấn Độ - Ô-xtrây-li-a.","C":"Mảng Phi.","D":"Mảng Thái Bình Dương."},"correct":"D"},{"id":44,"question":"Những vùng bất ổn của vỏ Trái Đất thường nằm ở vị trí","options":{"A":"trung tâm các lục địa.","B":"ngoài khơi đại dương.","C":"nơi tiếp xúc giữa các mảng kiến tạo.","D":"trên các dãy núi cao."},"correct":"C"},{"id":45,"question":"Nguồn năng lượng sinh ra ngoại lực chủ yếu là của","options":{"A":"sự dịch chuyển các dòng vật chất.","B":"bức xạ từ Mặt Trời đến Trái Đất.","C":"các phản ứng hoá học khác nhau.","D":"sự phân huỷ các chất phóng xạ."},"correct":"B"},{"id":46,"question":"Quá trình nào sau đây thuộc quá trình ngoại lực?","options":{"A":"Nâng lên của vỏ Trái Đất.","B":"Uốn nếp.","C":"Đứt gãy.","D":"Phong hoá."},"correct":"D"},{"id":47,"question":"Quá trình nào sau đây sinh ra nội lực?","options":{"A":"Lực hút của Mặt Trăng.","B":"Phân huỷ các chất phóng xạ.","C":"Sự giãn nở của vũ trụ.","D":"Bức xạ của Mặt Trời."},"correct":"B"},{"id":48,"question":"Nội lực là lực phát sinh từ","options":{"A":"bên ngoài Trái Đất.","B":"bên trong Trái Đất.","C":"bức xạ của Mặt Trời.","D":"bề mặt của Trái Đất."},"correct":"B"},{"id":49,"question":"Hiện tượng uốn nếp là kết quả tác động trực tiếp của","options":{"A":"quá trình phong hoá.","B":"ngoại lực.","C":"nội lực.","D":"quá trình bồi tụ."},"correct":"C"},{"id":50,"question":"Các quá trình ngoại lực bao gồm","options":{"A":"phong hoá, uốn nếp, vận chuyển, bồi tụ.","B":"phong hoá, nâng lên, vận chuyển, bồi tụ.","C":"phong hoá, hạ xuống, vận chuyển, bồi tụ.","D":"phong hoá, bóc mòn, vận chuyển, bồi tụ."},"correct":"D"},{"id":51,"question":"Quá trình bóc mòn bao gồm các hình thức chính là","options":{"A":"uốn nếp, đứt gãy, nâng lên.","B":"phong hoá lí học, hoá học, sinh học.","C":"xâm thực, thổi mòn, mài mòn.","D":"vận chuyển, tích tụ, bồi tụ."},"correct":"C"},{"id":52,"question":"Quá trình phong hoá xảy ra chủ yếu do tác động của","options":{"A":"sinh vật, nhiệt độ, đất.","B":"nhiệt độ, nước, sinh vật.","C":"đất, nhiệt độ, địa hình.","D":"địa hình, nước, khí hậu."},"correct":"B"},{"id":53,"question":"Nội lực tác động đến địa hình bề mặt Trái Đất thông qua","options":{"A":"quá trình xâm thực.","B":"vận động kiến tạo.","C":"quá trình vận chuyển.","D":"quá trình phong hoá."},"correct":"B"},{"id":54,"question":"Hiện tượng đứt gãy xảy ra ở các vùng đá cứng thường tạo nên các dạng địa hình là","options":{"A":"các dãy núi uốn nếp.","B":"đồng bằng châu thổ.","C":"cồn cát, đụn cát.","D":"địa hào, địa luỹ."},"correct":"D"},{"id":55,"question":"Tầng nào sau đây của khí quyển có ảnh hưởng lớn nhất tới đời sống con người và các loài sinh vật?","options":{"A":"Bình lưu.","B":"Đối lưu.","C":"Tầng giữa.","D":"Tầng nhiệt."},"correct":"B"},{"id":56,"question":"Trong tầng đối lưu, trung bình lên cao 100 m nhiệt độ không khí giảm","options":{"A":"0,4°C.","B":"0,6°C.","C":"0,8°C.","D":"1°C."},"correct":"B"},{"id":57,"question":"Gió nào sau đây thay đổi hướng theo ngày đêm?","options":{"A":"Gió Tây ôn đới.","B":"Gió Mậu dịch.","C":"Gió đất, gió biển.","D":"Gió phơn."},"correct":"C"},{"id":58,"question":"Gió Mậu dịch thường có tính chất chung là","options":{"A":"lạnh, ít mưa.","B":"ẩm, mưa nhiều.","C":"khô, ít mưa.","D":"nóng, mưa nhiều."},"correct":"C"},{"id":59,"question":"Đặc điểm của gió mùa là","options":{"A":"độ ẩm các mùa tương tự nhau.","B":"tính chất không đổi theo mùa.","C":"nhiệt độ các mùa giống nhau.","D":"hướng gió thay đổi theo mùa."},"correct":"D"},{"id":60,"question":"Nhiệt độ không khí trên Trái Đất thay đổi theo các nhân tố chủ yếu là","options":{"A":"kinh độ địa lí, thuỷ triều và sóng biển.","B":"vĩ độ địa lí, lục địa và đại dương, địa hình.","C":"cấu trúc thạch quyển, động đất và núi lửa.","D":"mật độ dân số, đô thị hoá và giao thông."},"correct":"B"},{"id":61,"question":"Loại gió hình thành khi không khí vượt qua núi, sau đó hạ xuống ở sườn khuất gió, trở nên khô và nóng là gió","options":{"A":"biển.","B":"phơn.","C":"đất.","D":"mùa."},"correct":"B"},{"id":62,"question":"Nước trên Trái Đất tồn tại ở các trạng thái khác nhau là","options":{"A":"rắn và hơi.","B":"lỏng và rắn.","C":"lỏng, rắn, hơi.","D":"không xác định."},"correct":"C"},{"id":63,"question":"Nguồn nước giúp duy trì sự sống trên lục địa chủ yếu là","options":{"A":"nước lợ.","B":"nước ngọt.","C":"nước mặn.","D":"nước phèn."},"correct":"B"},{"id":64,"question":"Nước trên lục địa gồm","options":{"A":"băng tuyết, nước trong cơ thể sinh vật.","B":"nước mặt, hơi nước.","C":"nước ngầm, hơi nước.","D":"nước mặt, băng tuyết và nước ngầm."},"correct":"D"},{"id":65,"question":"Băng hà có vai trò quan trọng trong việc","options":{"A":"hạ thấp mực nước biển.","B":"tạo ra thuỷ triều.","C":"dự trữ nguồn nước ngọt.","D":"nâng độ cao địa hình."},"correct":"C"},{"id":66,"question":"Một trong những giải pháp chủ yếu để bảo vệ nguồn nước ngọt là","options":{"A":"xả trực tiếp nước thải sản xuất ra sông hồ.","B":"khai thác tối đa nguồn nước ngầm ở đô thị.","C":"sử dụng nước tiết kiệm, tránh gây ô nhiễm.","D":"thu hẹp diện tích rừng phòng hộ đầu nguồn."},"correct":"C"},{"id":67,"question":"Hồ được hình thành do quá trình uốn khúc và đổi dòng của sông ở các vùng đồng bằng được gọi là","options":{"A":"hồ miệng núi lửa.","B":"hồ kiến tạo.","C":"hồ băng hà.","D":"hồ móng ngựa."},"correct":"D"},{"id":68,"question":"Nguồn cung cấp nước cho sông ở vùng khí hậu nhiệt đới chủ yếu là","options":{"A":"băng tuyết.","B":"nước biển.","C":"nước mưa.","D":"nước ngầm."},"correct":"C"},{"id":69,"question":"Sinh quyển là một quyển của Trái Đất có","options":{"A":"tất cả sinh vật và thổ nhưỡng.","B":"toàn bộ sinh vật sinh sống.","C":"toàn bộ động vật và vi sinh vật.","D":"toàn bộ thực vật và vi sinh vật."},"correct":"B"},{"id":70,"question":"Ở lục địa, giới hạn phía dưới của sinh quyển xuống tới đáy của","options":{"A":"lớp vỏ lục địa.","B":"lớp phủ thổ nhưỡng.","C":"lớp dưới của đá gốc.","D":"lớp vỏ phong hoá."},"correct":"D"},{"id":71,"question":"Khí hậu ảnh hưởng đến sự phát triển và phân bố sinh vật thông qua các yếu tố","options":{"A":"nhiệt độ, đất, độ ẩm, ánh sáng.","B":"nhiệt độ, ánh sáng, nước, đất.","C":"nhiệt độ, nước, khí áp, ánh sáng.","D":"nhiệt độ, nước, độ ẩm, ánh sáng."},"correct":"D"},{"id":72,"question":"Các nhân tố ảnh hưởng nhiều đến sự phát triển và phân bố của sinh vật là","options":{"A":"khí hậu, thuỷ quyển, đất, con người, địa hình.","B":"khí hậu, đất, địa hình, sinh vật, con người.","C":"khí hậu, đất, dòng biển, sinh vật, động vật.","D":"khí hậu, đất, khí áp, sinh vật, con người."},"correct":"B"},{"id":73,"question":"Loài cây ưa lạnh phân bố chủ yếu ở","options":{"A":"các vĩ độ thấp và các vùng ôn đới.","B":"các vĩ độ cao và các vùng núi cao.","C":"các vùng ôn đới và các đồng bằng.","D":"các vùng quanh cực Bắc và Nam."},"correct":"B"},{"id":74,"question":"Trên lục địa, sinh vật phân bố tập trung nhiều nhất ở","options":{"A":"khu vực cực Bắc và cực Nam quanh năm băng giá.","B":"giới hạn trên cùng của tầng ô-dôn.","C":"tầng đá badan dưới đáy đại dương.","D":"lớp đất và lớp không khí gần mặt đất."},"correct":"D"},{"id":75,"question":"Kiểu thảm thực vật phổ biến ở Việt Nam là","options":{"A":"rừng lá rộng ôn đới.","B":"rừng nhiệt đới.","C":"xa van, cây bụi gai.","D":"rừng lá kim."},"correct":"B"}],"trueFalse":[{"id":1,"prompt":"Cho đoạn thông tin sau:","passages":["Các phương pháp biểu hiện đối tượng địa lí trên bản đồ có cách thể hiện khác nhau. Phương pháp kí hiệu thể hiện các đối tượng phân bố tại những vị trí cụ thể; phương pháp kí hiệu đường chuyển động thể hiện sự di chuyển của đối tượng; phương pháp bản đồ - biểu đồ thể hiện giá trị của hiện tượng theo từng đơn vị lãnh thổ."],"statements":[{"key":"a","text":"Phương pháp kí hiệu thể hiện số lượng của đối tượng thông qua hình dạng của các kí hiệu.","isTrue":false},{"key":"b","text":"Phương pháp kí hiệu đường chuyển động thể hiện hướng di chuyển của đối tượng qua hướng mũi tên và có thể thể hiện khối lượng di chuyển qua độ rộng của mũi tên.","isTrue":true},{"key":"c","text":"Phương pháp bản đồ - biểu đồ thể hiện số lượng của đối tượng thông qua vị trí đặt các biểu đồ.","isTrue":false},{"key":"d","text":"Để thể hiện đồng thời quy mô diện tích và sản lượng lúa của từng tỉnh ở nước ta trên cùng một bản đồ, phương pháp phù hợp nhất là phương pháp chấm điểm.","isTrue":false}]},{"id":2,"prompt":"Cho đoạn thông tin sau:","passages":["Trên bề mặt Trái Đất có 24 khu vực giờ. Giờ của kinh tuyến đi qua giữa khu vực được lấy làm giờ chung cho cả khu vực đó. Để thống nhất việc sử dụng giờ trên toàn thế giới, Hội nghị quốc tế về kinh tuyến họp tại Oa-sinh-tơn (Hoa Kì) vào năm 1884 đã thống nhất lấy giờ ở khu vực giờ có kinh tuyến gốc đi qua làm giờ quốc tế hay còn gọi là giờ GMT (Greenwich Mean Time) và đánh số 0."],"statements":[{"key":"a","text":"Do Trái Đất có dạng hình cầu và tự quay quanh trục từ tây sang đông nên tại cùng một thời điểm, các địa điểm nằm trên các kinh tuyến khác nhau sẽ có giờ khác nhau.","isTrue":true},{"key":"b","text":"Việc chia bề mặt Trái Đất thành 24 khu vực giờ giúp các địa phương trong cùng một khu vực thống nhất sử dụng chung một giờ, tránh bất tiện của giờ địa phương.","isTrue":true},{"key":"c","text":"Trong thực tế, ranh giới các múi giờ trên thế giới luôn trùng khít tuyệt đối theo các đường kinh tuyến mà không điều chỉnh theo biên giới quốc gia.","isTrue":false},{"key":"d","text":"Một trận bóng đá diễn ra lúc 20 giờ ngày 10/12 tại Luân Đôn (múi giờ số 0) thì người xem trực tiếp tại Hà Nội (múi giờ số 7) sẽ theo dõi vào lúc 13 giờ cùng ngày 10/12.","isTrue":false}]},{"id":3,"prompt":"Cho đoạn thông tin sau:","passages":["Hiện tượng uốn nếp là hiện tượng đất đá bị uốn thành nếp nhưng không bị phá vỡ tính liên tục. Đứt gãy xảy ra ở những vùng đá cứng, làm cho đất đá bị gãy, vỡ rồi bị di chuyển ngược hướng nhau theo phương thẳng đứng hay nằm ngang, tạo thành các hẻm vực, các thung lũng, địa hào, địa luỹ."],"statements":[{"key":"a","text":"Sự khác nhau về tính chất cơ học của đất đá (đá mềm hay đá cứng) ảnh hưởng đến việc vận động kiến tạo tạo ra hiện tượng uốn nếp hay đứt gãy.","isTrue":true},{"key":"b","text":"Ở những vùng có các lớp đất đá mềm, có độ dẻo cao, lực nén ép theo phương ngang thường làm phá vỡ tính liên tục của đất đá và tạo thành các địa hào, địa luỹ.","isTrue":false},{"key":"c","text":"Địa hào và địa luỹ là kết quả của sự dịch chuyển nâng lên và hạ xuống tương đối của các khối đá dọc theo mặt đứt gãy.","isTrue":true},{"key":"d","text":"Dãy núi Hi-ma-lay-a cao đồ sộ là kết quả của quá trình tách giãn giữa mảng Ấn Độ - Ô-xtrây-li-a với mảng Âu - Á.","isTrue":false}]},{"id":4,"prompt":"Cho đoạn thông tin sau:","passages":["Gió là sự chuyển động của không khí từ nơi có khí áp cao về nơi có khí áp thấp. Trong khi chuyển động, hướng gió chịu sự tác động của lực Coriolis làm lệch hướng gió. Ở bán cầu Bắc, hướng gió lệch về bên tay phải, ở bán cầu Nam hướng gió lệch về phía bên tay trái so với hướng chuyển động ban đầu."],"statements":[{"key":"a","text":"Sự chênh lệch khí áp càng lớn thì gió có xu hướng thổi càng mạnh.","isTrue":true},{"key":"b","text":"Do tác động của lực Coriolis làm lệch về bên phải ở bán cầu Nam, gió Tây ôn đới ở bán cầu này thổi theo hướng Tây Nam.","isTrue":false},{"key":"c","text":"Nguyên nhân chủ yếu làm cho gió mùa đổi hướng ngược chiều nhau giữa hai mùa trong năm là do sự thay đổi vị trí các khu khí áp theo mùa giữa lục địa và đại dương.","isTrue":true},{"key":"d","text":"Tại các vùng ven biển nhiệt đới vào những ngày nắng nóng, ngư dân thường tận dụng gió thổi từ biển vào đất liền vào ban đêm để thuận lợi cho tàu thuyền ra khơi.","isTrue":false}]},{"id":5,"prompt":"Cho đoạn thông tin sau:","passages":["Hiện nay, nguồn nước ngọt trên thế giới đang đối mặt với tình trạng khan hiếm và ô nhiễm nghiêm trọng do sự gia tăng dân số và các hoạt động sản xuất. Việc bảo vệ nguồn nước ngọt đã trở thành yêu cầu cấp bách toàn cầu nhằm đảm bảo an ninh nguồn nước sinh hoạt và duy trì sự phát triển bền vững của nhân loại."],"statements":[{"key":"a","text":"Việc kiểm soát chất thải sinh hoạt và sản xuất giúp hạn chế ô nhiễm, bảo vệ chất lượng và khả năng sử dụng nguồn nước ngọt.","isTrue":true},{"key":"b","text":"Nguồn nước ngọt trên Trái Đất đang bị suy giảm nghiêm trọng hoàn toàn là do sự tác động tự nhiên của biến đổi khí hậu.","isTrue":false},{"key":"c","text":"Việc xây dựng các hệ thống kênh mương dẫn nước từ lưu vực sông nhiều nước sang vùng khô hạn là biểu hiện của giải pháp phân phối lại nguồn nước ngọt.","isTrue":true},{"key":"d","text":"Để giải quyết triệt để tình trạng khan hiếm nước ngọt ở các đô thị lớn ven biển, giải pháp bền vững nhất là khai thác tối đa nguồn nước ngầm thay vì tái sử dụng nước thải đã xử lí.","isTrue":false}]},{"id":6,"prompt":"Cho đoạn thông tin sau:","passages":["Khí hậu ảnh hưởng trực tiếp tới sự phát triển và phân bố của sinh vật chủ yếu thông qua nhiệt độ, nước, độ ẩm không khí và ánh sáng. Mỗi loài sinh vật thích nghi với một giới hạn nhiệt độ nhất định; các loài ưa nhiệt thường phân bố ở vùng nhiệt đới, xích đạo, còn các loài ưa lạnh phân bố chủ yếu ở vĩ độ cao và các vùng núi cao."],"statements":[{"key":"a","text":"Do mọi loài sinh vật đều có cùng một giới hạn chịu đựng nhiệt độ nên sự phân bố sinh vật trên Trái Đất gần như đồng nhất ở tất cả các đới khí hậu.","isTrue":false},{"key":"b","text":"Để thích nghi với điều kiện giá lạnh khắc nghiệt vào mùa đông, nhiều loài động vật ở vùng vĩ độ cao thường có tập tính ngủ đông hoặc di cư.","isTrue":true},{"key":"c","text":"Nhiệt độ là yếu tố duy nhất của khí hậu quyết định toàn bộ sự phát triển và phân bố của các loài thực vật trên Trái Đất.","isTrue":false},{"key":"d","text":"Ở nước ta, khu vực miền núi phía Bắc vào mùa đông có nhiệt độ hạ thấp hơn hẳn so với miền Nam nên thích hợp để phát triển các loại cây trồng cận nhiệt và ôn đới như chè, đào, mận, rau vụ đông.","isTrue":true}]}]},"lich-su":{"id":"lich-su","title":"Lịch Sử","subtitle":"Đề cương Học kì I · Môn Lịch Sử 10","examTitle":"ĐỀ CƯƠNG HỌC KÌ I MÔN LỊCH SỬ 10","part1Title":"PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN","part2Title":"PHẦN II. TRẮC NGHIỆM ĐÚNG SAI","mcqs":[{"id":1,"question":"Hiện thực lịch sử là tất cả những","options":{"A":"điều đã diễn ra trong quá khứ, tồn tại theo ý muốn của con người.","B":"điều đã diễn ra trong quá khứ, tồn tại một cách khách quan, độc lập.","C":"hiện tượng siêu nhiên tác động đến tiến trình phát triển loài người.","D":"nhân vật trong quá khứ có đóng góp cho sự phát triển của nhân loại."},"correct":"B"},{"id":2,"question":"Nội dung nào sau đây không phản ánh đúng đặc điểm của hiện thực lịch sử?","options":{"A":"Có trước lịch sử được con người nhận thức.","B":"Không phụ thuộc vào ý muốn của con người.","C":"Có tính duy nhất và không thể thay đổi được.","D":"Được trình bày theo nhiều cách khác nhau."},"correct":"D"},{"id":3,"question":"Nội dung nào sau đây phản ánh đúng điểm khác biệt của lịch sử được con người nhận thức so với hiện thực lịch sử?","options":{"A":"Có tính đa dạng và có thể thay đổi theo thời gian.","B":"Được tái hiện duy nhất thông qua các bản ghi chép.","C":"Không phụ thuộc vào ý muốn chủ quan của con người.","D":"Không chịu sự chi phối của mục đích nghiên cứu."},"correct":"A"},{"id":4,"question":"Khái niệm nào là đúng về Sử học?","options":{"A":"Sử học là khoa học nghiên cứu về hoạt động của con người.","B":"Sử học là khoa học nghiên cứu về văn hóa của con người.","C":"Sử học là khoa học nghiên cứu về quá khứ của con người.","D":"Sử học là khoa học nghiên cứu về tiến hóa của con người."},"correct":"C"},{"id":5,"question":"Đối tượng nghiên cứu của Sử học là","options":{"A":"quá trình phát triển của loài người.","B":"những hoạt động của loài người.","C":"quá trình tiến hóa của loài người.","D":"toàn bộ quá khứ của loài người."},"correct":"D"},{"id":6,"question":"Đối tượng nghiên cứu của Sử học mang đặc điểm nào sau đây?","options":{"A":"Phổ cập.","B":"Toàn diện.","C":"Tâm linh.","D":"Hiện đại."},"correct":"B"},{"id":7,"question":"Một trong những chức năng quan trọng của Sử học là","options":{"A":"thúc đẩy xu thế toàn cầu hóa.","B":"thúc đẩy xu thế hội nhập quốc tế.","C":"khôi phục hiện thực lịch sử.","D":"tìm hiểu quá trình biến đổi tự nhiên."},"correct":"C"},{"id":8,"question":"Một trong những nhiệm vụ quan trọng của Sử học là","options":{"A":"khám phá đại dương.","B":"hội nhập quốc tế.","C":"giáo dục, nêu gương.","D":"nghiên cứu khoa học cơ bản."},"correct":"C"},{"id":9,"question":"Lịch sử được hiểu theo hai nghĩa cơ bản là","options":{"A":"hiện thực lịch sử và nhận thức lịch sử.","B":"lịch sử thế giới và lịch sử dân tộc.","C":"lịch sử cổ đại và lịch sử hiện đại.","D":"sử liệu thành văn và sử liệu truyền miệng."},"correct":"A"},{"id":10,"question":"Trong nghiên cứu lịch sử, nguồn sử liệu nào sau đây được coi là có độ tin cậy cao nhất?","options":{"A":"Sử liệu truyền miệng.","B":"Sử liệu hiện vật.","C":"Sử liệu thành văn.","D":"Sử liệu hình ảnh."},"correct":"B"},{"id":11,"question":"Việc dựng lại bức tranh toàn cảnh về quá khứ của loài người một cách chân thực, khách quan thuộc chức năng nào của Sử học?","options":{"A":"Chức năng khoa học.","B":"Chức năng xã hội.","C":"Chức năng dự báo.","D":"Chức năng giáo dục."},"correct":"A"},{"id":12,"question":"Thông qua việc cung cấp những bài học kinh nghiệm từ quá khứ cho cuộc sống hiện tại, Sử học thực hiện chức năng","options":{"A":"khôi phục hiện thực.","B":"giáo dục, nêu gương.","C":"dự báo tương lai.","D":"phục dựng di tích."},"correct":"B"},{"id":13,"question":"Các câu chuyện thần thoại, truyền thuyết, ca dao, tục ngữ được xếp vào loại hình sử liệu nào sau đây?","options":{"A":"Sử liệu hiện vật.","B":"Sử liệu thành văn.","C":"Sử liệu truyền miệng.","D":"Sử liệu đa phương tiện."},"correct":"C"},{"id":14,"question":"Những tấm bia đá, sắc phong, gia phả, nhật kí, sách sử thuộc nguồn sử liệu nào?","options":{"A":"Sử liệu truyền miệng.","B":"Sử liệu thành văn.","C":"Sử liệu hiện vật.","D":"Sử liệu khảo cổ."},"correct":"B"},{"id":15,"question":"Nguyên tắc cơ bản hàng đầu trong nghiên cứu và học tập lịch sử là","options":{"A":"khách quan, trung thực và tiến bộ.","B":"chủ quan, sáng tạo và hiện đại.","C":"kế thừa, phát huy và hội nhập.","D":"toàn diện, hệ thống và thực tiễn."},"correct":"A"},{"id":16,"question":"Vì sao nhận thức lịch sử luôn có sự khác nhau giữa các nhà sử học hoặc thay đổi theo thời gian?","options":{"A":"Do hiện thực lịch sử luôn biến đổi không ngừng.","B":"Do nguồn sử liệu và quan điểm tiếp cận khác nhau.","C":"Do các sự kiện lịch sử thường xuyên lặp lại.","D":"Do sử học chỉ dựa vào trí tưởng tượng của con người."},"correct":"B"},{"id":17,"question":"Mối quan hệ giữa Sử học với các ngành khoa học khác (như Khảo cổ học, Dân tộc học, Địa lí học...) là mối quan hệ","options":{"A":"đối lập và loại trừ lẫn nhau.","B":"tách biệt, không có sự liên kết.","C":"gắn bó, hỗ trợ và tương tác lẫn nhau.","D":"phụ thuộc hoàn toàn vào tự nhiên."},"correct":"C"},{"id":18,"question":"Việc học tập và khám phá lịch sử giúp con người rèn luyện năng lực nào sau đây?","options":{"A":"Tư duy phản biện, phân tích và đánh giá sự kiện.","B":"Khả năng dự đoán chính xác mọi biến cố tự nhiên.","C":"Kĩ năng chế tạo các công cụ lao động hiện đại.","D":"Năng lực thay đổi những sự kiện đã xảy ra."},"correct":"A"},{"id":19,"question":"Trong xu thế hội nhập hiện nay, một trong những ngành có thế mạnh và giữ vai trò quan trọng trong phát triển kinh tế - xã hội ở nhiều quốc gia là","options":{"A":"du lịch.","B":"kiến trúc.","C":"thương mại.","D":"dịch vụ."},"correct":"A"},{"id":20,"question":"Ngành nào sau đây đã góp phần thúc đẩy việc bảo vệ di sản văn hóa, di tích lịch sử của các quốc gia?","options":{"A":"Du lịch.","B":"Kiến trúc.","C":"Kinh tế.","D":"Dịch vụ."},"correct":"A"},{"id":21,"question":"Sự phát triển của du lịch có ý nghĩa nào sau đây đối với công tác bảo tồn di tích lịch sử - văn hóa?","options":{"A":"Định hướng sự phát triển của Sử học trong tương lai.","B":"Xác định chức năng, nhiệm vụ của khoa học lịch sử.","C":"Cung cấp bài học kinh nghiệm cho các nhà sử học.","D":"Quảng bá lịch sử, văn hóa cộng đồng ra bên ngoài."},"correct":"D"},{"id":22,"question":"Công tác bảo vệ, bảo quản, tu bổ, phục hồi... di sản được xem là nhiệm vụ","options":{"A":"thường xuyên.","B":"lâu dài.","C":"trước mắt.","D":"xuyên suốt."},"correct":"B"},{"id":23,"question":"Điều cốt lõi trong hoạt động bảo tồn di sản là phải đảm bảo tính","options":{"A":"kế thừa.","B":"nguyên trạng.","C":"tái tạo.","D":"nhân tạo."},"correct":"B"},{"id":24,"question":"Một trong những khía cạnh về giá trị của một di sản là","options":{"A":"lịch sử.","B":"địa lí.","C":"văn học.","D":"giáo dục."},"correct":"A"},{"id":25,"question":"Nội dung nào sau đây không phải là biện pháp để bảo tồn và phát huy giá trị di sản văn hóa?","options":{"A":"Tăng cường tuyên truyền, phổ biến, giáo dục pháp luật.","B":"Nâng cao hiệu quả quản lí nhà nước về di sản văn hóa.","C":"Phát huy vai trò của cộng đồng trong bảo tồn di sản.","D":"Làm mới hoàn toàn các di sản văn hóa bị xuống cấp."},"correct":"D"},{"id":26,"question":"Nội dung nào sau đây phản ánh đúng vai trò của công tác bảo tồn các di sản thiên nhiên?","options":{"A":"Hình thành ý thức hướng về cội nguồn.","B":"Giúp duy trì kí ức và bản sắc cộng đồng.","C":"Góp phần giáo dục truyền thống yêu nước.","D":"Góp phần phát triển sự đa dạng sinh học."},"correct":"D"},{"id":27,"question":"Một trong những di sản văn hóa phi vật thể tiêu biểu của Việt Nam là","options":{"A":"Đờn ca tài tử Nam Bộ.","B":"Hoàng thành Thăng Long.","C":"Mộc bản triều Nguyễn.","D":"Phố cổ Hội An."},"correct":"A"},{"id":28,"question":"Di sản văn hóa phi vật thể nào sau đây của Việt Nam đã được UNESCO ghi danh?","options":{"A":"Đờn ca tài tử Nam Bộ.","B":"Hoàng thành Thăng Long.","C":"Mộc bản triều Nguyễn.","D":"Phố cổ Hội An."},"correct":"A"},{"id":29,"question":"Đâu là khái niệm văn minh của loài người?","options":{"A":"Là sự tiến bộ về vật chất và tinh thần.","B":"Là sự phát triển rất cao về giáo dục và văn hóa.","C":"Là sự đi đầu của cuộc cách mạng khoa học công nghệ.","D":"Là sự chuyển hóa thành công từ vượn thành người."},"correct":"A"},{"id":30,"question":"Đâu là khái niệm văn hóa của loài người?","options":{"A":"Là những đòi hỏi của con người về vật chất và tinh thần.","B":"Là sự phát triển rất cao về giáo dục và khoa học công nghệ.","C":"Là tổng thể những giá trị vật chất và tinh thần mà con người sáng tạo ra.","D":"Là những tiêu chuẩn cơ bản để cải thiện cuộc sống của con người."},"correct":"C"},{"id":31,"question":"Khác với văn minh, văn hóa thường có","options":{"A":"bề dày lịch sử và mang tính dân tộc.","B":"trình độ phát triển cao, mang tầm vóc quốc tế.","C":"tính sáng tạo cao, thúc đẩy văn minh phát triển.","D":"những giá trị sáng tạo ở trình độ cao nhất."},"correct":"A"},{"id":32,"question":"Khác với văn hóa, văn minh là những giá trị vật chất và tinh thần do loài người sáng tạo ra","options":{"A":"có bề dày lịch sử và mang tính dân tộc.","B":"có trình độ phát triển cao, mang tầm vóc quốc tế.","C":"cùng với sự phát triển của xã hội loài người.","D":"đầu tiên trong lịch sử xã hội loài người."},"correct":"B"},{"id":33,"question":"Một trong những tiêu chí đánh dấu con người bước vào thời đại văn minh là khi có","options":{"A":"công cụ đá.","B":"công cụ đồng thau.","C":"tiếng nói.","D":"chữ viết."},"correct":"D"},{"id":34,"question":"Việc ra đời chữ viết có ý nghĩa gì?","options":{"A":"Phát minh lớn, biểu hiện đầu tiên và cơ bản của văn minh nhân loại.","B":"Phát triển kinh tế, biểu hiện đầu tiên và cơ bản của văn minh trí tuệ.","C":"Ghi chép lại những kinh nghiệm của con người về đời sống.","D":"Ghi chép lại hiểu biết của con người về tự nhiên và xã hội."},"correct":"A"},{"id":35,"question":"Một trong những nền văn minh tiêu biểu của phương Đông thời kì cổ - trung đại là","options":{"A":"Hy Lạp.","B":"Rô-ma.","C":"Ấn Độ.","D":"La Mã."},"correct":"C"},{"id":36,"question":"Nền văn minh Ai Cập cổ đại được hình thành ở châu lục nào sau đây?","options":{"A":"Châu Phi.","B":"Châu Á.","C":"Châu Âu.","D":"Châu Mĩ."},"correct":"A"},{"id":37,"question":"Thành tựu của nền văn minh Ai Cập cổ đại được hình thành và phát triển gắn với con sông nào sau đây?","options":{"A":"Trường Giang.","B":"Hoàng Hà.","C":"Sông Hằng.","D":"Sông Nin."},"correct":"D"},{"id":38,"question":"Điểm giống và nổi bật của nền văn minh Ai Cập với các nền văn minh hình thành ở các khu vực khác ở phương Đông là","options":{"A":"đất đai thích hợp trồng các loại cây lâu năm.","B":"đều hình thành trên lưu vực các con sông lớn.","C":"địa hình nhiều núi và cao nguyên hiểm trở.","D":"điều kiện thuận lợi cho buôn bán đường biển."},"correct":"B"},{"id":39,"question":"Hệ thống chữ viết cổ nhất của người Ai Cập được gọi là","options":{"A":"chữ tượng thanh.","B":"chữ tượng hình.","C":"chữ tượng ý.","D":"chữ cái Rô-ma."},"correct":"B"},{"id":40,"question":"Thời cổ đại, người Ai Cập thường viết chữ trên","options":{"A":"giấy pa-pi-rút.","B":"thẻ tre.","C":"vải lụa.","D":"kim loại."},"correct":"A"},{"id":41,"question":"Nội dung nào sau đây là nguồn gốc dẫn đến sự xuất hiện sớm của chữ viết ở Ai Cập thời kì cổ đại?","options":{"A":"Nhu cầu ghi chép và lưu trữ những gì đã diễn ra.","B":"Nhu cầu của sản xuất nông nghiệp đúng thời vụ.","C":"Nhu cầu sáng tác các tác phẩm văn học nghệ thuật.","D":"Nhu cầu đo đạc lại ruộng đất theo định kì hằng năm."},"correct":"A"},{"id":42,"question":"Sự ra đời của chữ viết Ai Cập thời kì cổ đại có ý nghĩa nào sau đây?","options":{"A":"Phản ánh trình độ tư duy cao của cư dân Ai Cập.","B":"Tạo cơ sở cho sự ra đời của chữ La-tinh sau này.","C":"Tạo cơ sở để cư dân Ai Cập cổ đại hội nhập quốc tế.","D":"Phản ánh sự phát triển cao độ của nhà nước chuyên chế."},"correct":"A"},{"id":43,"question":"Yếu tố nào sau đây thúc đẩy sự ra đời sớm của những tri thức toán học ở Ai Cập cổ đại?","options":{"A":"Nhu cầu sáng tác văn học nghệ thuật.","B":"Nhu cầu tính toán trong xây dựng.","C":"Nhu cầu phát triển sản xuất nông nghiệp.","D":"Nhu cầu phát triển thương nghiệp."},"correct":"C"},{"id":44,"question":"Những thành tựu về toán học của cư dân Ai Cập cổ đại đã được ứng dụng rộng rãi trong việc","options":{"A":"sáng tác văn học.","B":"hội nhập quốc tế.","C":"đo đạc ruộng đất.","D":"phân chia đẳng cấp."},"correct":"C"},{"id":45,"question":"Thành tựu về lĩnh vực nào sau đây của cư dân Ai Cập cổ đại đã được ứng dụng hiệu quả trong việc xây dựng kim tự tháp?","options":{"A":"Tôn giáo.","B":"Toán học.","C":"Tín ngưỡng.","D":"Chữ viết."},"correct":"B"},{"id":46,"question":"Một trong những nguyên nhân dẫn đến sự ra đời sớm của ngành lịch pháp và thiên văn ở Ai Cập cổ đại là do","options":{"A":"nhu cầu sản xuất trong nông nghiệp.","B":"nhu cầu tính toán trong xây dựng.","C":"nhu cầu ghi chép và lưu trữ thông tin.","D":"nhu cầu hội nhập quốc tế sâu rộng."},"correct":"A"},{"id":47,"question":"Loại hình kiến trúc tiêu biểu nhất của người Ai Cập cổ đại là","options":{"A":"Tháp Thạt Luổng.","B":"các kim tự tháp.","C":"Đấu trường Rô-ma.","D":"Vạn lí trường thành."},"correct":"B"},{"id":48,"question":"Kĩ thuật ướp xác là một trong những thành tựu tiêu biểu của văn minh Ai Cập trên lĩnh vực nào sau đây?","options":{"A":"Thiên văn.","B":"Y học.","C":"Văn học.","D":"Kiến trúc."},"correct":"B"},{"id":49,"question":"Về kĩ thuật, người Ai Cập cổ đại đã biết chế tạo","options":{"A":"thủy tinh màu.","B":"thuốc súng.","C":"la bàn.","D":"giấy viết."},"correct":"A"},{"id":50,"question":"Đối với thế giới, những thành tựu của nền văn minh Ai Cập cổ đại có ý nghĩa nào sau đây?","options":{"A":"Thể hiện trí tuệ và sự sáng tạo vĩ đại của cư dân Ai Cập.","B":"Tạo tiền đề cho sự phát triển của văn minh Ai Cập sau này.","C":"Tạo cơ sở cho sự phát triển văn minh nhân loại trên nhiều mặt.","D":"Chứng tỏ sự phát triển rực rỡ và toàn diện của văn minh Ai Cập."},"correct":"C"},{"id":51,"question":"Những nền văn minh nào ở phương Đông vào thời cổ đại vẫn tiếp tục phát triển thời kì trung đại?","options":{"A":"Văn minh May-a và văn minh In-ca.","B":"Văn minh Ấn Độ và văn minh Trung Hoa.","C":"Văn minh Hy Lạp và văn minh La Mã.","D":"Văn minh A-dơ-tếch và văn minh In-ca."},"correct":"B"},{"id":52,"question":"Loại chữ cổ nhất của người Trung Quốc là","options":{"A":"chữ giáp cốt, kim văn.","B":"chữ Hán.","C":"chữ Kha-rốt-ti.","D":"chữ tượng hình viết trên giấy pa-pi-rút."},"correct":"A"},{"id":53,"question":"Chữ tượng hình của người Trung Quốc ra đời trong khoảng thế kỉ XVI - XII TCN, khắc trên mai rùa, xương thú gọi là","options":{"A":"chữ Tiểu triện.","B":"chữ Đại triện.","C":"chữ Giáp cốt.","D":"Kim văn."},"correct":"C"},{"id":54,"question":"Người Trung Quốc cổ đại viết chữ trên nguyên liệu gì?","options":{"A":"Giấy, lụa.","B":"Thẻ tre, trúc.","C":"Đất sét.","D":"Giấy pa-pi-rút."},"correct":"B"},{"id":55,"question":"Nội dung nào sau đây phản ánh đúng đặc điểm về chữ viết của cư dân Trung Hoa thời kì cổ - trung đại?","options":{"A":"Tiếp thu sáng tạo thành tựu chữ viết bên ngoài.","B":"Ảnh hưởng đến tất cả các quốc gia trên thế giới.","C":"Tạo nền tảng cho hệ chữ viết La-tinh ngày nay.","D":"Chữ viết nhiều lần được chỉnh lí và phát triển."},"correct":"D"},{"id":56,"question":"Tiêu biểu nhất cho nền văn học Trung Hoa thời cổ - trung đại là loại hình nào?","options":{"A":"Truyền thuyết, truyện ngắn.","B":"Thơ Đường, tiểu thuyết.","C":"Thơ ca, truyện ngụ ngôn.","D":"Văn học viết, thần thoại."},"correct":"B"},{"id":57,"question":"Lý Bạch, Đỗ Phủ, Bạch Cư Dị là những tác giả văn học nổi tiếng của văn minh Trung Hoa với thể loại nào sau đây?","options":{"A":"Tiểu thuyết.","B":"Thơ Đường.","C":"Truyện ngắn.","D":"Phóng sự."},"correct":"B"},{"id":58,"question":"Loại hình văn học nào sau đây ở Trung Quốc phát triển mạnh mẽ dưới thời kì Minh - Thanh?","options":{"A":"Tiểu thuyết chương hồi.","B":"Ca dao, tục ngữ.","C":"Truyện ngắn, phóng sự.","D":"Thơ ca, phú, kịch."},"correct":"A"},{"id":59,"question":"Tứ đại danh tác của nền văn học Trung Quốc thời Minh, Thanh là","options":{"A":"Tây du kí, Thủy hử, Hồng lâu mộng, Liêu trai chí dị.","B":"Tây du kí, Thủy hử, Đông Chu liệt quốc, Tam quốc diễn nghĩa.","C":"Tây du kí, Kim Vân Kiều, Hồng lâu mộng, Tam quốc diễn nghĩa.","D":"Tây du kí, Thủy hử, Hồng lâu mộng, Tam quốc diễn nghĩa."},"correct":"D"},{"id":60,"question":"Nhà tư tưởng nào sau đây là người sáng lập Nho giáo ở Trung Quốc?","options":{"A":"Lão Tử.","B":"Khổng Tử.","C":"Mạnh Tử.","D":"Hàn Phi Tử."},"correct":"B"},{"id":61,"question":"Nho giáo dưới thời nhà Hán đã trở thành cơ sở","options":{"A":"lí luận và đạo đức của chế độ phong kiến.","B":"tư tưởng chính thống của chế độ phong kiến.","C":"lí luận và tư tưởng của chế độ phong kiến.","D":"văn hóa và đạo đức của chế độ phong kiến."},"correct":"C"},{"id":62,"question":"Học thuyết nào sau đây đã trở thành hệ tư tưởng chính thống của chế độ quân chủ chuyên chế ở Trung Quốc?","options":{"A":"Đạo giáo.","B":"Phật giáo.","C":"Nho giáo.","D":"Hồi giáo."},"correct":"C"},{"id":63,"question":"Nhận định nào sau đây phản ánh không đúng về giá trị của Nho giáo ở Trung Hoa thời kì cổ - trung đại?","options":{"A":"Hệ tư tưởng của giai cấp thống trị thời phong kiến.","B":"Góp phần đào tạo nhân tài phục vụ cho đất nước.","C":"Giáo dục nhân cách, đạo đức cho con người.","D":"Thúc đẩy sự phát triển kinh tế tư bản chủ nghĩa."},"correct":"D"},{"id":64,"question":"Trung Quốc là nơi khởi nguồn của tôn giáo nào sau đây?","options":{"A":"Phật giáo.","B":"Đạo giáo.","C":"Hồi giáo.","D":"Thiên Chúa giáo."},"correct":"B"},{"id":65,"question":"Tác giả và tác phẩm đặt nền móng cho sử học Trung Quốc là","options":{"A":"Tư Mã Thiên và Sử kí.","B":"Tư Mã Thiên và Hồi kí.","C":"Lưu Tri Cơ và Sử thông.","D":"Tư Mã Quang và Tư trị thông giám."},"correct":"A"},{"id":66,"question":"Thành tựu nào sau đây của Trung Quốc được coi là di sản văn hóa thế giới?","options":{"A":"Tháp Thạt Luổng.","B":"Vạn lí trường thành.","C":"Kim tự tháp.","D":"Đền Pác-tê-nông."},"correct":"B"},{"id":67,"question":"Bốn phát minh kĩ thuật quan trọng nào dưới đây của Trung Quốc thời phong kiến có đóng góp to lớn cho nền văn minh nhân loại?","options":{"A":"La bàn, kĩ thuật in, thuốc súng, thuyền buồm.","B":"La bàn, kĩ thuật in, súng thần công, giấy.","C":"La bàn, kĩ thuật in, thuốc súng, giấy.","D":"La bàn, địa động nghi, thuốc súng, giấy."},"correct":"C"},{"id":68,"question":"Thành tựu nào dưới đây không thuộc “Tứ đại phát minh” về kĩ thuật của người Trung Quốc thời kì cổ - trung đại?","options":{"A":"Kĩ thuật làm giấy.","B":"Kĩ thuật làm lịch.","C":"Thuốc súng.","D":"La bàn."},"correct":"B"},{"id":69,"question":"Đâu là một trong bốn phát minh lớn của người Trung Hoa vào thời cổ - trung đại và thế giới vẫn còn tiếp tục sử dụng đến ngày nay?","options":{"A":"Phát minh ra thuốc súng.","B":"Chế tạo bê tông.","C":"Nêu ra thuyết nguyên tử.","D":"Giỏi về giải phẫu người."},"correct":"A"},{"id":70,"question":"Phát minh kĩ thuật nào sau đây của người Trung Hoa có ảnh hưởng lớn đến sự phát triển của ngành hàng hải?","options":{"A":"La bàn.","B":"Thuốc súng.","C":"Kĩ thuật in.","D":"Làm giấy."},"correct":"A"},{"id":71,"question":"Nội dung nào sau đây là điểm khác biệt giữa văn minh Trung Hoa thời kì cổ - trung đại với văn minh Ai Cập thời kì cổ đại?","options":{"A":"Có nền kinh tế nông nghiệp là chủ đạo.","B":"Thành tựu văn minh đa dạng, phong phú.","C":"Lấy Nho giáo là hệ tư tưởng chính thống.","D":"Sớm sáng tạo ra chữ viết riêng của dân tộc."},"correct":"C"},{"id":72,"question":"Nội dung nào sau đây phản ánh không đúng ý nghĩa của nền văn minh Trung Hoa thời kì cổ - trung đại?","options":{"A":"Ảnh hưởng mạnh đến một số quốc gia ở khu vực châu Á.","B":"Đóng góp to lớn cho sự phát triển của văn minh thế giới.","C":"Nhiều phát minh kĩ thuật được ứng dụng rộng rãi ở châu Âu.","D":"Tạo tiền đề để Trung Quốc phát triển theo con đường tư bản."},"correct":"D"},{"id":73,"question":"Sự ra đời của chữ viết đã tạo cơ sở cho nền văn minh Ấn Độ phát triển rực rỡ trên lĩnh vực nào sau đây?","options":{"A":"Kiến trúc.","B":"Điêu khắc.","C":"Tín ngưỡng.","D":"Văn học."},"correct":"D"},{"id":74,"question":"Chữ viết của Ấn Độ có ảnh hưởng sâu sắc đến chữ viết của nhiều quốc gia ở khu vực","options":{"A":"Đông Nam Á.","B":"Đông Bắc Á.","C":"Mĩ La-tinh.","D":"Đông Nam Âu."},"correct":"A"},{"id":75,"question":"Thành tựu của văn minh Ấn Độ thời cổ đại đã phản ánh đời sống tinh thần phong phú của người Ấn Độ là","options":{"A":"Văn học.","B":"Toán học.","C":"Y học.","D":"Thiên văn học."},"correct":"A"},{"id":76,"question":"Hai bộ sử thi đồ sộ và nổi tiếng nhất của văn học Ấn Độ cổ đại là","options":{"A":"I-li-át và Ô-đi-xê.","B":"Ma-ha-bha-ra-ta và Ra-ma-y-a-na.","C":"Tây du kí và Thủy hử.","D":"Kinh Thi và Kinh Thư."},"correct":"B"},{"id":77,"question":"Tác phẩm nào sau đây không phải thành tựu văn học của Ấn Độ thời cổ - trung đại?","options":{"A":"Kinh Vê-đa.","B":"Tây du kí.","C":"Ra-ma-y-a-na.","D":"Ma-ha-bha-ra-ta."},"correct":"B"},{"id":78,"question":"Tôn giáo nào ra đời ở Ấn Độ vào thế kỉ VI TCN và trở thành một trong những tôn giáo lớn nhất thế giới?","options":{"A":"Nho giáo.","B":"Bà La Môn giáo.","C":"Hin-đu giáo.","D":"Phật giáo."},"correct":"D"},{"id":79,"question":"Trong quá trình tồn tại và phát triển, văn minh Ấn Độ đã du nhập tôn giáo nào sau đây từ bên ngoài?","options":{"A":"Hồi giáo.","B":"Phật giáo.","C":"Hin-đu giáo.","D":"Bà La Môn giáo."},"correct":"A"},{"id":80,"question":"Cư dân Ấn Độ cổ đại đã sáng tạo ra chữ số nào sau đây có giá trị to lớn đối với sự phát triển của toán học?","options":{"A":"Chữ số La Mã.","B":"Chữ số Ả Rập (gồm cả chữ số 0).","C":"Hệ nhị phân hiện đại.","D":"Chữ số Giáp cốt."},"correct":"B"},{"id":81,"question":"Một trong những kiến trúc Phật giáo tiêu biểu của người Ấn Độ là","options":{"A":"chùa hang A-gian-ta.","B":"lăng Ta-giơ Ma-han.","C":"đền thờ thần Dớt.","D":"tháp Cu-túp Mi-na."},"correct":"A"},{"id":82,"question":"Lăng Ta-giơ Ma-han, Pháo đài Đỏ là những thành tựu tiêu biểu của văn minh Ấn Độ trên lĩnh vực nào sau đây?","options":{"A":"Văn học.","B":"Y học.","C":"Toán học.","D":"Kiến trúc."},"correct":"D"},{"id":83,"question":"Những lĩnh vực nào dưới đây của văn hóa truyền thống Ấn Độ được truyền bá ra bên ngoài?","options":{"A":"Tôn giáo, văn học, kiến trúc, nghệ thuật, chữ viết.","B":"Phật giáo, văn học, kiến trúc, điêu khắc, chữ viết.","C":"Hồi giáo, văn học, kiến trúc, ca múa, chữ viết.","D":"Hin-đu giáo, văn học, kiến trúc, nghệ thuật, chữ viết."},"correct":"A"},{"id":84,"question":"Lĩnh vực nào sau đây của nền văn minh Ấn Độ thời kì cổ - trung đại có ảnh hưởng lớn đến Việt Nam?","options":{"A":"Y học.","B":"Tư tưởng.","C":"Kiến trúc.","D":"Sử học."},"correct":"C"},{"id":85,"question":"Nội dung nào sau đây là điểm chung của nền văn minh Ấn Độ và văn minh Trung Hoa thời kì cổ - trung đại?","options":{"A":"Là quê hương của một số tôn giáo lớn.","B":"Tiếp thu sáng tạo chữ viết từ bên ngoài.","C":"Có nền kinh tế thương nghiệp là chủ đạo.","D":"Đều thiết lập chế độ quân chủ lập hiến."},"correct":"A"},{"id":86,"question":"Nội dung nào sau đây không phản ánh đúng ý nghĩa của nền văn minh Ấn Độ thời kì cổ - trung đại?","options":{"A":"Có ảnh hưởng đến văn minh của nhiều quốc gia khác trên thế giới.","B":"Tạo cơ sở và nền tảng cho sự phát triển của văn hóa Ấn Độ sau này.","C":"Chứng minh sự sáng tạo phi thường của cư dân Ấn Độ cổ - trung đại.","D":"Tạo cơ sở cho sự hình thành và phát triển của văn minh Phục hưng."},"correct":"D"},{"id":87,"question":"Hệ chữ cái La-tinh và hệ chữ số La Mã (I, II, III,...) là thành tựu của cư dân cổ","options":{"A":"Ấn Độ.","B":"Hy Lạp.","C":"Ba Tư.","D":"Hy Lạp - Rô-ma."},"correct":"D"},{"id":88,"question":"Một trong những cống hiến lớn có giá trị đến nay của cư dân La Mã cho nhân loại là","options":{"A":"bảng chữ cái gồm 26 chữ.","B":"Đền Pác-tê-nông.","C":"giấy, thuốc súng, la bàn.","D":"Đấu trường La Mã."},"correct":"A"},{"id":89,"question":"Vì sao nói chữ viết là cống hiến lớn lao của La Mã cổ đại?","options":{"A":"Kí hiệu ít, đơn giản, dễ biểu đạt ý nghĩa sự vật, hiện tượng.","B":"Được tất cả các nước trên thế giới sử dụng đến ngày nay.","C":"Có hệ thống chữ cái hoàn chỉnh, cùng với hệ thống chữ số La Mã.","D":"Đơn giản, khoa học, khả năng ghép chữ linh hoạt, dễ phổ biến."},"correct":"D"},{"id":90,"question":"Chữ Quốc ngữ của Việt Nam hiện nay có nguồn gốc từ","options":{"A":"chữ tượng hình Trung Hoa.","B":"chữ Phạn của Ấn Độ.","C":"hệ chữ cái La Mã.","D":"hệ chữ cái Hy Lạp."},"correct":"C"},{"id":91,"question":"Đâu là những thể loại tạo nguồn cảm hứng và phong phú cho nền văn học cổ đại Hy Lạp - La Mã?","options":{"A":"Thần thoại, thơ, văn xuôi, kịch.","B":"Kí sự, thần thoại, truyện cười.","C":"Văn học dân gian, truyện ngắn.","D":"Tiểu thuyết, thơ ca, kịch."},"correct":"A"},{"id":92,"question":"Một trong những công trình kiến trúc của cư dân Hy Lạp là","options":{"A":"Đền Pác-tê-nông.","B":"Đền Pan-tê-ông.","C":"Giấy, thuốc súng, la bàn.","D":"Khải hoàn môn."},"correct":"A"},{"id":93,"question":"Một trong những công trình kiến trúc của cư dân La Mã là","options":{"A":"Đền Pác-tê-nông.","B":"Đền Pan-tê-ông.","C":"Giấy, thuốc súng, la bàn.","D":"Mộ vua Mô-sô-lớt."},"correct":"B"},{"id":94,"question":"Các nhà toán học nước nào đã đưa ra những định lí, định đề đầu tiên có giá trị khái quát cao?","options":{"A":"Rô-ma.","B":"Hy Lạp.","C":"Trung Quốc.","D":"Ấn Độ."},"correct":"B"},{"id":95,"question":"Thành tựu tính lịch 1 năm có 365 ngày và 1/4 ngày là thành quả rất lớn của người","options":{"A":"Hy Lạp.","B":"La Mã.","C":"Ai Cập.","D":"Trung Quốc."},"correct":"B"},{"id":96,"question":"Tôn giáo cổ xưa nhất và được coi là chính thống giáo của người Hy Lạp - La Mã cổ đại là","options":{"A":"Phật giáo.","B":"Nho giáo.","C":"Cơ Đốc giáo (Ki-tô giáo).","D":"Hin-đu giáo."},"correct":"C"},{"id":97,"question":"Năm 776 TCN, tại đền thờ thần Dớt ở Ô-lim-pi-a (Hy Lạp) đã diễn ra sự kiện nào dưới đây?","options":{"A":"Chính quyền La Mã chính thức công nhận Cơ Đốc giáo.","B":"Các cuộc đấu tranh của nô lệ và dân nghèo bùng nổ.","C":"Đại hội thể thao Pa-na-thê-nai-a tại A-ten.","D":"Đại hội Ô-lim-pic lần đầu tiên được tổ chức."},"correct":"D"},{"id":98,"question":"Quê hương của Phong trào Văn hóa Phục hưng là","options":{"A":"Đức.","B":"Thụy Sĩ.","C":"Ý.","D":"Pháp."},"correct":"C"},{"id":99,"question":"Những tiến bộ của khoa học - kĩ thuật giúp con người thoát khỏi tình trạng lạc hậu và nhận thức được bản chất của thế giới là","options":{"A":"nội dung của phong trào Văn hóa Phục hưng.","B":"nguyên nhân ra đời phong trào Văn hóa Phục hưng.","C":"hậu quả của nền văn hóa Phục hưng.","D":"bản chất của nền văn hóa Phục hưng."},"correct":"B"},{"id":100,"question":"Văn hóa Phục hưng (thế kỉ XIV - XVII) có nghĩa là khôi phục lại","options":{"A":"toàn bộ nền văn hóa cổ đại, sáng tạo nền văn hóa mới của giai cấp tư sản.","B":"văn hóa Hy Lạp - La Mã và sáng tạo nền văn hóa mới của giai cấp tư sản.","C":"nền văn hóa phong kiến và sáng tạo nền văn hóa mới của giai cấp tư sản.","D":"đặc trưng văn hóa châu Âu, sáng tạo nền văn hóa mới của giai cấp tư sản."},"correct":"B"}],"trueFalse":[{"id":1,"prompt":"Đọc đoạn tư liệu sau đây:","passages":["Tư liệu 1: Tài nguyên du lịch văn hóa bao gồm di tích lịch sử - văn hóa, di tích lịch sử cách mạng, khảo cổ, kiến trúc; giá trị văn hóa truyền thống, lễ hội, văn nghệ dân gian và các giá trị văn hóa khác, công trình lao động sáng tạo của con người có thể được sử dụng cho mục đích du lịch. (Theo Luật Du lịch)","Tư liệu 2: Du lịch là một lĩnh vực tăng trưởng tiềm năng cho nền kinh tế châu Âu, tạo ra hơn 10% GDP của EU và sử dụng lực lượng lao động khoảng hơn 10 triệu người. Các khía cạnh văn hóa chiếm khoảng 40% trong giá trị du lịch ở châu Âu. Di sản độc đáo bao gồm: bảo tàng, nhà hát, di tích khảo cổ học và các thành phố lịch sử... đã khiến châu lục này trở thành điểm du lịch chính. (Theo Phơxt Glô-bơn Vi-da, Di sản độc đáo của châu Âu khiến châu lục này trở thành điểm đến du lịch chính, tháng 3/2018)"],"statements":[{"key":"a","text":"Điểm chung của cả hai đoạn tư liệu trên là đều đề cập đến giá trị của lịch sử - văn hóa phục vụ cho sự phát triển của ngành du lịch.","isTrue":true},{"key":"b","text":"Tài nguyên du lịch văn hóa được quy định trong Tư liệu 1 bao gồm cả di sản văn hóa vật thể và phi vật thể.","isTrue":true},{"key":"c","text":"Theo tư liệu 1, các công trình kiến trúc tôn giáo như chùa Bái Đính (Ninh Bình), chùa Tam Chúc (Hà Nam) có thể được xếp vào tài nguyên du lịch văn hóa.","isTrue":true},{"key":"d","text":"Theo tác giả Phơxt Glô-bơn Vi-da, tài nguyên du lịch văn hóa chiếm tỉ trọng gần như tuyệt đối trong giá trị du lịch ở châu Âu.","isTrue":false}]},{"id":2,"prompt":"Đọc đoạn tư liệu sau đây:","passages":["“Được UNESCO ghi danh là Di sản văn hóa thế giới từ năm 1993 nhưng quần thể di tích Cố đô Huế thường xuyên phải đối mặt với nạn xâm hại. Ngày 21 - 11 - 2017, lăng mộ của bà Trần Thị Nga - mẹ vua Dục Đức bị kẻ gian đập phá, đào bới, khiến nhiều người đau lòng. Đáng buồn hơn, trước đó, nhiều di tích, hiện vật khác như lăng Khải Định, Trường Quốc Tử Giám, bia Quốc học, Cửu vị thần công, Phu Văn Lâu, Chùa Thiên Mụ,... cũng bị tàn phá nghiêm trọng, chủ yếu là do ý thức kém của người dân cũng như khách tham quan. Theo thông tin từ Trung tâm Bảo tồn Di tích Cố đô Huế, tổng mức đầu tư dự kiến cho dự án bảo tồn, tu bổ, phục hồi và phát huy giá trị di tích Cố đô Huế trong giai đoạn 2016 - 2020 lên đến 1274 tỉ đồng. Một số tiền lớn nhưng nếu xét từ mức độ xâm hại, phá hoại di tích đang diễn ra tại Huế hiện nay thì số tiền này vẫn chỉ như “muối bỏ bể”.” (Nguồn: https://nhandan.vn/binh-luan-phe-phan/nguy-co-bien-mat-nhieu-di-tich-lich-su-311448)"],"statements":[{"key":"a","text":"Với giá trị lịch sử - văn hóa lâu đời, Cố đô Huế là quần thể di tích duy nhất của nước ta đã được UNESCO ghi danh.","isTrue":false},{"key":"b","text":"Đoạn tư liệu đưa ra những cảnh báo về thực trạng Cố đô Huế bị xâm hại nghiêm trọng ở nhiều di tích, hiện vật.","isTrue":true},{"key":"c","text":"“1274 tỉ đồng” được nhắc đến trong đoạn tư liệu chính là số tiền thu được thông qua hoạt động du lịch tại Cố đô Huế và được sử dụng một phần để tu bổ, phục hồi lại di tích.","isTrue":false},{"key":"d","text":"Một trong những thách thức lớn đặt ra cho công tác bảo tồn và phát huy giá trị của di sản Cố đô Huế hiện nay là ý thức trách nhiệm kém của người dân và khách tham quan.","isTrue":true}]},{"id":3,"prompt":"Đọc đoạn tư liệu sau đây:","passages":["Khu di tích trung tâm Hoàng thành Thăng Long có địa chỉ 18 Hoàng Diệu (phường Điện Biên, quận Ba Đình, thành phố Hà Nội). Đây là quần thể di tích gắn với lịch sử kinh thành Thăng Long (thời Lý – Trần), Đông Kinh (thời Hậu Lê) và tỉnh thành Hà Nội (thời Nguyễn).... Hoàng thành Thăng Long được hình thành vào năm 1010, khi vua Lý Thái Tổ dời đô từ Hoa Lư ra Đại La và cho xây dựng kinh thành quy mô lớn.... Với những giá trị lịch sử, văn hóa mà công trình kiến trúc đặc biệt này mang lại, năm 2010, UNESCO đã ghi danh Khu di tích trung tâm Hoàng thành Thăng Long là Di sản Văn hóa thế giới và nơi đây đã trở thành một trong những địa điểm nghiên cứu khoa học cũng như tham quan, du lịch nổi tiếng của Hà Nội. (Tài liệu tổng hợp từ Trung tâm Bảo tồn Di sản Thăng Long – Hà Nội)"],"statements":[{"key":"a","text":"Trung tâm Hoàng thành Thăng Long là di tích lịch sử - cách mạng của nước ta đã được UNESCO ghi danh.","isTrue":false},{"key":"b","text":"Hoàng thành Thăng Long được hình thành vào thế kỉ XI và trở thành kinh đô của nước Đại Việt trong suốt các triều đại Lý, Trần, Hậu Lê, Nguyễn.","isTrue":false},{"key":"c","text":"Khu di tích trung tâm Hoàng thành Thăng Long trở thành một địa điểm du lịch nổi tiếng của Hà Nội nhờ sức hút của giá trị lịch sử, văn hóa lâu đời gắn với kinh thành hơn 1000 năm tuổi.","isTrue":true},{"key":"d","text":"Không chỉ phát triển du lịch, Khu di tích trung tâm Hoàng thành Thăng Long còn là một nguồn sử liệu quan trọng để nghiên cứu về văn minh Đại Việt.","isTrue":true}]},{"id":4,"prompt":"Đọc đoạn tư liệu sau đây:","passages":["Là một tỉnh ven biển miền Nam Trung Bộ, Quảng Nam có nhiều lợi thế để phát huy du lịch gắn liền với việc khai thác giá trị văn hóa của phố cổ Hội An, di sản Mỹ Sơn, nghệ thuật bài chòi. Theo báo cáo của ngành du lịch, “năm 2018, tổng lượt khách tham quan, lưu trú du lịch đạt 6,5 triệu lượt, tăng 21,5 %; trong đó khách quốc tế đạt 3,8 triệu lượt, tăng 36,58% so với cùng kì năm 2017. Doanh thu từ tham quan, lưu trú du lịch năm 2018 đạt 4.700 tỉ đồng, tăng 21,76% so với cùng kì năm 2017”.","Qua khảo sát, tìm hiểu, các địa phương có di sản văn hóa được UNESCO vinh danh, các loại hình nghệ thuật truyền thống mang những giá trị đặc sắc đã tạo cơ sở nền tảng quan trọng để phát triển ngành du lịch, dịch vụ, thu hút du khách trong, ngoài nước, đóng góp nguồn thu lớn vào ngân sách quốc gia. (Nguyễn Huy Phòng, Phát huy nguồn lực di sản văn hóa trong bối cảnh phát triển kinh tế - xã hội, Tạp chí Văn hóa Nghệ thuật số 417, tháng 3 – 2019)"],"statements":[{"key":"a","text":"Nội dung chủ đạo của đoạn tư liệu đề cập đến vai trò của lịch sử và văn hóa đối với sự phát triển du lịch.","isTrue":true},{"key":"b","text":"Quảng Nam là một tỉnh có nhiều lợi thế để phát triển du lịch do có hệ thống di sản văn hóa vật thể và phi vật thể độc đáo.","isTrue":true},{"key":"c","text":"Năm 2018, lượt khách quốc tế của tỉnh Quảng Nam chiếm hơn 58% tổng lượt khách tham quan, lưu trú.","isTrue":true},{"key":"d","text":"Theo tác giả, chỉ có những địa phương có di sản văn hóa được UNESCO ghi danh hoặc có các loại hình nghệ thuật truyền thống đặc sắc thì mới phát triển được du lịch, dịch vụ.","isTrue":false}]}]}};
+    const LETTERS = ['A', 'B', 'C', 'D'];
+    let state = {
+      subject: 'dia-li',
+      shuffleQ: false,
+      shuffleO: false,
+      duration: 45,
+      prepared: null,
+      answers: { mcq: {}, tf: {} },
+      submitted: false,
+      reviewMode: false,
+      timerId: null,
+      remainingSec: 2700,
+      startTimeMs: 0
+    };
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function selectSubject(id) {
+      state.subject = id;
+      document.getElementById('tab-dia-li').classList.toggle('active', id === 'dia-li');
+      document.getElementById('tab-lich-su').classList.toggle('active', id === 'lich-su');
+    }
+
+    function toggleSetting(key) {
+      state[key] = !state[key];
+      const el = document.getElementById(key === 'shuffleQ' ? 'toggle-shuffle-q' : 'toggle-shuffle-o');
+      el.classList.toggle('on', state[key]);
+      el.setAttribute('aria-pressed', String(state[key]));
+    }
+
+    function setDuration(m) {
+      state.duration = m;
+      [15, 30, 45].forEach(v => {
+        document.getElementById('time-' + v).classList.toggle('active', v === m);
+      });
+    }
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    }
+
+    function startQuiz() {
+      const ds = DATA[state.subject];
+      const rawMcqs = state.shuffleQ ? shuffle(ds.mcqs) : ds.mcqs.slice();
+      const mcqs = rawMcqs.map(q => {
+        const order = state.shuffleO ? shuffle(LETTERS) : LETTERS.slice();
+        const options = order.map((orig, idx) => ({
+          display: LETTERS[idx],
+          orig,
+          text: q.options[orig]
+        }));
+        const correct = options.find(o => o.orig === q.correct).display;
+        return { uid: 'p1-' + q.id, id: q.id, question: q.question, options, correct };
+      });
+      const trueFalse = (state.shuffleQ ? shuffle(ds.trueFalse) : ds.trueFalse.slice()).map(tf => ({
+        uid: 'p2-' + tf.id, id: tf.id, prompt: tf.prompt, passages: tf.passages, statements: tf.statements
+      }));
+      state.prepared = { title: ds.title, part1Title: ds.part1Title, part2Title: ds.part2Title, mcqs, trueFalse };
+      state.answers = { mcq: {}, tf: {} };
+      state.submitted = false;
+      state.reviewMode = false;
+      state.remainingSec = state.duration * 60;
+      state.startTimeMs = Date.now();
+
+      document.getElementById('setup-view').classList.add('hidden');
+      document.getElementById('result-view').classList.add('hidden');
+      document.getElementById('quiz-view').classList.remove('hidden');
+      document.getElementById('quiz-hud').classList.remove('hidden');
+      document.getElementById('hud-progress-bar').classList.remove('hidden');
+
+      if (state.timerId) clearInterval(state.timerId);
+      document.getElementById('hud-timer').textContent = formatMMSS(state.remainingSec);
+      state.timerId = setInterval(() => {
+        state.remainingSec -= 1;
+        document.getElementById('hud-timer').textContent = formatMMSS(state.remainingSec);
+        if (state.remainingSec <= 0) submitQuiz();
+      }, 1000);
+
+      renderQuestions();
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateProgress() {
+      const p = state.prepared;
+      if (!p) return;
+      let done = 0;
+      p.mcqs.forEach(q => { if (state.answers.mcq[q.uid]) done++; });
+      p.trueFalse.forEach(tf => {
+        const e = state.answers.tf[tf.uid];
+        if (e && ['a','b','c','d'].every(k => typeof e[k] === 'boolean')) done++;
+      });
+      const total = p.mcqs.length + p.trueFalse.length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('hud-progress-text').textContent = done + '/' + total + ' câu (' + pct + '%)';
+      document.getElementById('progress-fill').style.width = pct + '%';
+    }
+
+    function pickMcq(uid, letter) {
+      if (state.submitted) return;
+      state.answers.mcq[uid] = letter;
+      renderQuestions();
+      updateProgress();
+    }
+
+    function pickTf(uid, key, val) {
+      if (state.submitted) return;
+      if (!state.answers.tf[uid]) state.answers.tf[uid] = {};
+      state.answers.tf[uid][key] = val;
+      renderQuestions();
+      updateProgress();
+    }
+
+    function renderQuestions() {
+      const p = state.prepared;
+      const container = document.getElementById('quiz-view');
+      let html = '<h2 style="margin:8px 0 12px;font-size:18px;">' + p.part1Title + '</h2>';
+      p.mcqs.forEach((q, idx) => {
+        const picked = state.answers.mcq[q.uid];
+        html += '<div class="card"><div style="font-weight:700;margin-bottom:6px;">Câu ' + (idx + 1) + ': ' + q.question + '</div>';
+        q.options.forEach(opt => {
+          let cls = 'opt-btn';
+          if (state.submitted && state.reviewMode) {
+            if (opt.display === q.correct) cls += ' correct';
+            else if (picked === opt.display) cls += ' wrong';
+          } else if (picked === opt.display) {
+            cls += ' selected';
+          }
+          html += '<button type="button" class="' + cls + '" onclick="pickMcq(\'' + q.uid + '\', \'' + opt.display + '\')"><strong>' + opt.display + '.</strong><span>' + opt.text + '</span></button>';
+        });
+        if (state.submitted && state.reviewMode) {
+          const isOk = picked === q.correct;
+          html += '<div style="margin-top:8px;font-size:13px;font-weight:600;color:' + (isOk ? 'var(--ok)' : 'var(--err)') + ';">' + (isOk ? 'Đúng' : 'Sai — Đáp án đúng: ' + q.correct) + '</div>';
+        }
+        html += '</div>';
+      });
+
+      html += '<h2 style="margin:20px 0 12px;font-size:18px;">' + p.part2Title + '</h2>';
+      p.trueFalse.forEach((tf, idx) => {
+        const entry = state.answers.tf[tf.uid] || {};
+        html += '<div class="card"><div style="font-weight:700;">Câu ' + (idx + 1) + ': ' + tf.prompt + '</div>';
+        html += '<div class="passage">' + tf.passages.map(ps => '<p style="margin:4px 0;">' + ps + '</p>').join('') + '</div>';
+        tf.statements.forEach(st => {
+          const val = entry[st.key];
+          let statusTxt = '';
+          if (state.submitted && state.reviewMode) {
+            const ok = val === st.isTrue;
+            statusTxt = '<div style="margin-top:6px;font-size:13px;font-weight:600;color:' + (ok ? 'var(--ok)' : 'var(--err)') + ';">' + (ok ? 'Đúng' : 'Sai — Đáp án: ' + (st.isTrue ? 'Đúng' : 'Sai')) + '</div>';
+          }
+          html += '<div class="tf-row"><div><strong>' + st.key + ')</strong> ' + st.text + '</div>' +
+            '<div class="tf-actions">' +
+              '<button type="button" class="tf-btn ' + (val === true ? 'selected' : '') + '" onclick="pickTf(\'' + tf.uid + '\', \'' + st.key + '\', true)">Đúng</button>' +
+              '<button type="button" class="tf-btn ' + (val === false ? 'selected' : '') + '" onclick="pickTf(\'' + tf.uid + '\', \'' + st.key + '\', false)">Sai</button>' +
+            '</div>' + statusTxt + '</div>';
+        });
+        html += '</div>';
+      });
+
+      if (!state.submitted) {
+        html += '<div style="margin:16px 0 32px;"><button type="button" class="primary-btn" onclick="submitQuiz()">Nộp bài và xem điểm</button></div>';
+      }
+      container.innerHTML = html;
+    }
+
+    function submitQuiz() {
+      if (state.submitted) return;
+      state.submitted = true;
+      state.reviewMode = false;
+      if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+
+      const p = state.prepared;
+      let p1Ok = 0;
+      p.mcqs.forEach(q => { if (state.answers.mcq[q.uid] === q.correct) p1Ok++; });
+      let p2Ok = 0, p2Tot = 0;
+      p.trueFalse.forEach(tf => {
+        const e = state.answers.tf[tf.uid] || {};
+        tf.statements.forEach(st => { p2Tot++; if (e[st.key] === st.isTrue) p2Ok++; });
+      });
+      const totalUnits = p.mcqs.length + p2Tot;
+      const score10 = totalUnits ? Math.round(((p1Ok + p2Ok) / totalUnits) * 1000) / 100 : 0;
+      const elapsed = Math.floor((Date.now() - state.startTimeMs) / 1000);
+
+      document.getElementById('res-score').textContent = score10.toFixed(2);
+      document.getElementById('res-p1').textContent = p1Ok + '/' + p.mcqs.length;
+      document.getElementById('res-p2').textContent = p2Ok + '/' + p2Tot;
+      document.getElementById('res-time').textContent = formatMMSS(elapsed);
+      document.getElementById('result-view').classList.remove('hidden');
+      document.getElementById('quiz-view').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function enterReviewMode() {
+      state.reviewMode = true;
+      document.getElementById('quiz-view').classList.remove('hidden');
+      renderQuestions();
+    }
+
+    function retryQuiz() {
+      startQuiz();
+    }
+
+    function backToSetup() {
+      if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+      document.getElementById('setup-view').classList.remove('hidden');
+      document.getElementById('result-view').classList.add('hidden');
+      document.getElementById('quiz-view').classList.add('hidden');
+      document.getElementById('quiz-hud').classList.add('hidden');
+      document.getElementById('hud-progress-bar').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
